@@ -1,0 +1,363 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens
+   "Case file" — manila paper by day, desk-lamp noir by night. */
+:root {
+  --bg: #ece2cc;
+  --bg-grain: rgba(90, 68, 22, 0.05);
+  --paper: #fcf8ee;
+  --paper-2: #f4ecda;
+  --folder: #e2c785;
+  --folder-ink: #4e3a12;
+  --ink: #1f1a14;
+  --muted: #6a5c48;
+  --line: #d8c9a8;
+  --line-strong: #b9a57c;
+  --stamp: #a3302b;
+  --link: #24456e;
+  --focus: #24456e;
+  --track: #e9dfc8;
+  --bar: #7a6440;
+
+  /* risk status — text inks (AA on paper) and mark fills */
+  --low: #2d6e35;
+  --low-fill: #3f9a4b;
+  --medium: #8a5a0b;
+  --medium-fill: #d99a26;
+  --high: #a3302b;
+  --high-fill: #cf4a40;
+
+  --shadow: 0 1px 0 rgba(78, 58, 18, 0.08), 0 8px 24px -12px rgba(78, 58, 18, 0.35);
+  --map-filter: sepia(0.35) saturate(0.8) contrast(0.95);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12100c;
+    --bg-grain: rgba(255, 236, 190, 0.025);
+    --paper: #1d1a15;
+    --paper-2: #252119;
+    --folder: #5c4719;
+    --folder-ink: #f1dfae;
+    --ink: #efe6d2;
+    --muted: #a7997f;
+    --line: #362f24;
+    --line-strong: #54493a;
+    --stamp: #ec6d62;
+    --link: #93b8e6;
+    --focus: #e2c785;
+    --track: #2c271f;
+    --bar: #b59b6a;
+    --low: #6fcf78;
+    --low-fill: #53b85d;
+    --medium: #f2bd4b;
+    --medium-fill: #e6a62a;
+    --high: #f07d72;
+    --high-fill: #e2584c;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 10px 30px -14px rgba(0, 0, 0, 0.8);
+    --map-filter: invert(0.92) hue-rotate(180deg) sepia(0.25) saturate(0.7) brightness(0.95);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #12100c;
+  --bg-grain: rgba(255, 236, 190, 0.025);
+  --paper: #1d1a15;
+  --paper-2: #252119;
+  --folder: #5c4719;
+  --folder-ink: #f1dfae;
+  --ink: #efe6d2;
+  --muted: #a7997f;
+  --line: #362f24;
+  --line-strong: #54493a;
+  --stamp: #ec6d62;
+  --link: #93b8e6;
+  --focus: #e2c785;
+  --track: #2c271f;
+  --bar: #b59b6a;
+  --low: #6fcf78;
+  --low-fill: #53b85d;
+  --medium: #f2bd4b;
+  --medium-fill: #e6a62a;
+  --high: #f07d72;
+  --high-fill: #e2584c;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 10px 30px -14px rgba(0, 0, 0, 0.8);
+  --map-filter: invert(0.92) hue-rotate(180deg) sepia(0.25) saturate(0.7) brightness(0.95);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-folder: var(--folder);
+  --color-folder-ink: var(--folder-ink);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-stamp: var(--stamp);
+  --color-link: var(--link);
+  --color-low: var(--low);
+  --color-medium: var(--medium);
+  --color-high: var(--high);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono-face);
+  --font-display: var(--font-typewriter);
+}
+
+/* ------------------------------------------------------------------ base */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(var(--bg-grain) 1px, transparent 1px),
+    radial-gradient(var(--bg-grain) 1px, transparent 1px);
+  background-size: 22px 22px, 22px 22px;
+  background-position: 0 0, 11px 11px;
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.font-display {
+  font-family: var(--font-typewriter), "Courier New", monospace;
+  letter-spacing: 0.01em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ paper */
+.sheet {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+}
+
+/* a folder with a tab sticking up */
+.folder {
+  min-width: 0;
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0 6px 6px 6px;
+  box-shadow: var(--shadow);
+  margin-top: 1.6rem;
+}
+.folder > .folder-tab {
+  position: absolute;
+  top: -1.6rem;
+  left: -1px;
+  height: 1.6rem;
+  padding: 0 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--folder);
+  color: var(--folder-ink);
+  border: 1px solid var(--line-strong);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  font-family: var(--font-typewriter), monospace;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  max-width: calc(100% + 2px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* paper clip ornament */
+.clip::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  right: 22px;
+  width: 14px;
+  height: 34px;
+  border: 2.5px solid var(--line-strong);
+  border-radius: 8px;
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+/* rubber stamp */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--font-typewriter), monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 0.1em 0.5em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.stamp-lg {
+  font-size: 1.15rem;
+  padding: 0.25em 0.7em;
+  border-width: 3px;
+  transform: rotate(-4deg);
+  mask-image: radial-gradient(circle at 30% 40%, #000 60%, rgba(0, 0, 0, 0.82) 100%);
+}
+
+/* ------------------------------------------------------------------ data */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.data-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 0.6rem 0.75rem;
+  border-bottom: 2px solid var(--line-strong);
+  white-space: nowrap;
+  background: var(--paper-2);
+}
+.data-table td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px dashed var(--line);
+  vertical-align: top;
+}
+.data-table tr:hover td {
+  background: var(--paper-2);
+}
+.data-table td.num,
+.data-table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.field {
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.9rem;
+  min-height: 2.5rem;
+}
+.field:disabled {
+  opacity: 0.6;
+}
+.label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 0.3rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.6rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 6px;
+  font-family: var(--font-typewriter), monospace;
+  font-size: 0.95rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover {
+  filter: brightness(1.15);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.btn-ghost:hover {
+  background: var(--paper-2);
+  filter: none;
+}
+
+/* ------------------------------------------------------------------ map */
+.case-map .leaflet-tile-pane {
+  filter: var(--map-filter);
+}
+.case-map .leaflet-container {
+  background: var(--paper-2);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+.case-map .leaflet-popup-content-wrapper,
+.case-map .leaflet-popup-tip {
+  background: var(--paper);
+  color: var(--ink);
+}
+.case-map .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  color: var(--muted);
+}
+.case-map .leaflet-control-attribution a {
+  color: var(--link);
+}
+
+/* ------------------------------------------------------------------ motion */
+@keyframes sweep {
+  0% { transform: translate(-14px, 0) rotate(-10deg); }
+  50% { transform: translate(14px, -4px) rotate(10deg); }
+  100% { transform: translate(-14px, 0) rotate(-10deg); }
+}
+.magnify-sweep {
+  animation: sweep 2.2s ease-in-out infinite;
+}
+@keyframes stamp-in {
+  0% { transform: scale(1.6) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(0.95) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+}
+.stamp-in {
+  animation: stamp-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .magnify-sweep,
+  .stamp-in {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .risk-seg {
+    border: 1px solid CanvasText;
+  }
+}
