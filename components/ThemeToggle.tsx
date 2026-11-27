@@ -42,11 +42,12 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="grid size-9 cursor-pointer place-items-center rounded-full border border-line-strong text-ink transition-colors hover:bg-surface-2"
+      className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border border-line-strong px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-ink"
       aria-label={label}
       title={label}
     >
-      <LampIcon width={17} height={17} className={theme === "dark" ? "text-accent" : ""} />
+      <LampIcon width={15} height={15} />
+      <span className="hidden sm:inline">{theme === "dark" ? "Lights on" : "Night shift"}</span>
     </button>
   );
 }

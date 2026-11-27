@@ -14,8 +14,8 @@ export const NAV = [
 
 function Tabs({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Sections" className="overflow-x-auto">
-      <ul className="flex min-w-max gap-1 rounded-full border border-line bg-surface p-1">
+    <nav aria-label="Sections" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <ul className="flex min-w-max gap-6">
         {NAV.map((item) => {
           const active =
             pathname != null && (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
@@ -24,8 +24,8 @@ function Tabs({ pathname }: { pathname: string | null }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`block rounded-full px-3.5 py-1.5 text-sm no-underline transition-colors ${
-                  active ? "bg-ink font-medium text-bg" : "text-muted hover:bg-surface-2 hover:text-ink"
+                className={`-mb-px block border-b-[3px] pb-2.5 pt-1 text-sm font-semibold no-underline ${
+                  active ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"
                 }`}
               >
                 {item.label}

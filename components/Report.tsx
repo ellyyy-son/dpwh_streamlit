@@ -14,7 +14,7 @@ import {
   topAnomalies,
   topRisk,
 } from "@/lib/data";
-import { fmtInt, fmtPct, fmtPesoCompact, fmtRatio, qs } from "@/lib/format";
+import { fmtInt, fmtPct, fmtPesoCompact, fmtRatio, fmtRisk, qs } from "@/lib/format";
 import { toPoints } from "@/lib/points";
 
 type Breakdown = "region" | "province" | "contractor" | "category";
@@ -42,7 +42,7 @@ export function Report({
   filters: Filters;
   page?: string;
   breakdowns: Breakdown[];
-  projectColumns: ("region" | "province" | "contractor" | "status" | "probNotCompleted")[];
+  projectColumns: ("region" | "province" | "contractor" | "status")[];
   /** only list projects at or above this risk score as "high risk" */
   highRiskMin?: number;
   exportParams: Record<string, string | undefined>;
@@ -50,7 +50,7 @@ export function Report({
 }) {
   if (!projects.length) {
     return (
-      <div className="card">
+      <div className="ruled">
         <Empty>No projects match these filters. Try widening the search.</Empty>
       </div>
     );
@@ -82,8 +82,8 @@ export function Report({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="space-y-14">
+      <div className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
         <StatTile label="Total projects" value={fmtInt(s.count)} />
         <StatTile label="Total budget" value={fmtPesoCompact(s.budget)} />
         <StatTile label="Average progress" value={fmtPct(s.avgProgress)} />
@@ -93,16 +93,15 @@ export function Report({
           tone={s.completionRate != null && s.completionRate < 0.7 ? "Medium" : "neutral"}
           hint={s.completionRate != null && s.completionRate < 0.7 ? "Below 70%" : undefined}
         />
-        <StatTile label="Average risk score" value={fmtPct(s.avgRisk)} tone={level ?? "neutral"} hint={level ? `${level} risk on average` : undefined} />
+        <StatTile label="Average risk score" value={fmtRisk(s.avgRisk)} tone={level ?? "neutral"} hint={level ? `${level} risk on average, out of 100` : undefined} />
         <StatTile label="Flagged as unusual" value={fmtInt(s.anomalies)} hint={`${fmtRatio(s.anomalies / s.count)} of ${noun}`} />
-        <StatTile label="Avg P(not completed)" value={fmtRatio(s.avgProbNotCompleted)} />
-        <div className="card col-span-2 p-4 sm:p-5 lg:col-span-1">
-          <p className="label-mono mb-3">Risk mix</p>
+        <div className="col-span-2 min-w-0 border-t border-ink pt-2.5">
+          <p className="mb-3 text-sm text-muted">Risk mix</p>
           <RiskMixBar mix={s.riskMix} />
         </div>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-14 xl:grid-cols-2">
         {breakdowns.map((b, i) => {
           const d = breakdownDefs[b];
           const lastOdd = breakdowns.length % 2 === 1 && i === breakdowns.length - 1;
@@ -139,7 +138,7 @@ export function Report({
         note="Sorted by risk score."
       >
         <div className="mb-4 flex justify-end">
-          <a className="btn btn-ghost min-h-9! text-sm no-underline" href={`/api/export${qs(exportParams)}`} download>
+          <a className="btn btn-ghost min-h-9! px-3! text-sm" href={`/api/export${qs(exportParams)}`} download>
             <DownloadIcon width={16} height={16} /> Download CSV
           </a>
         </div>
@@ -167,7 +166,7 @@ function MapSection({
   title: string;
   note: ReactNode;
   projects: Project[];
-  columns: ("region" | "province" | "contractor" | "status" | "probNotCompleted")[];
+  columns: ("region" | "province" | "contractor" | "status")[];
   empty: string;
 }) {
   return (

@@ -6,7 +6,7 @@ import { Report } from "@/components/Report";
 import { SearchBox } from "@/components/SearchBox";
 import { Empty, Loading, PageHeader, Section, TableWrap } from "@/components/ui";
 import { applyFilters, filterOptions, getDataset, groupBy, param, riskLevel } from "@/lib/data";
-import { fmtInt, fmtPct, fmtPesoCompact, qs } from "@/lib/format";
+import { fmtInt, fmtPesoCompact, fmtRisk, qs } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Contractor Dossiers" };
 
@@ -35,7 +35,7 @@ async function Dossier({ searchParams }: { searchParams: PageProps<"/contractors
         </p>
       </PageHeader>
 
-      <div className="space-y-3">
+      <div className="space-y-14">
         <Section tab="Search">
           <div className="grid gap-4">
             <SearchBox
@@ -62,7 +62,7 @@ async function Dossier({ searchParams }: { searchParams: PageProps<"/contractors
         </Section>
 
         {name && !own && (
-          <div className="card">
+          <div className="ruled">
             <Empty title="No dossier under that name.">
               Check the spelling, or use the search box above.
             </Empty>
@@ -77,7 +77,7 @@ async function Dossier({ searchParams }: { searchParams: PageProps<"/contractors
             filters={filters}
             page={param(sp.page)}
             breakdowns={["region", "category"]}
-            projectColumns={["region", "province", "status", "probNotCompleted"]}
+            projectColumns={["region", "province", "status"]}
             highRiskMin={60}
             exportParams={{ contractor: name, ...filters }}
             noun="their projects"
@@ -116,7 +116,7 @@ function BusiestContractors() {
                   </td>
                   <td className="num">{fmtInt(r.count)}</td>
                   <td className="num">{fmtPesoCompact(r.budget)}</td>
-                  <td className={`num ${lvl ? `text-${lvl.toLowerCase()}` : ""}`}>{fmtPct(r.avgRisk)}</td>
+                  <td className={`num ${lvl ? `text-${lvl.toLowerCase()}` : ""}`}>{fmtRisk(r.avgRisk)}</td>
                   <td className="num">{r.anomalies ? <span className="text-flag">{fmtInt(r.anomalies)}</span> : "0"}</td>
                 </tr>
               );

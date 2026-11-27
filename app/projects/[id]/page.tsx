@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { CaseMapLazy } from "@/components/CaseMapLazy";
 import { AnomalyBadge, Loading, RiskStamp, Section, StatTile } from "@/components/ui";
 import { getDataset, param, riskLevel } from "@/lib/data";
-import { fmtDate, fmtInt, fmtPct, fmtPeso, fmtPesoCompact, fmtRatio, fmtScore, qs, yesNo } from "@/lib/format";
+import { fmtDate, fmtInt, fmtPct, fmtPeso, fmtPesoCompact, fmtScore, qs, yesNo } from "@/lib/format";
 import { toPoints } from "@/lib/points";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[id]">): Promise<Metadata> {
@@ -72,49 +72,50 @@ async function CaseFile({
 
   return (
     <>
-      <Link href={`/projects${back}`} className="label-mono no-underline hover:text-ink">
+      <Link href={`/projects${back}`} className="text-sm font-semibold no-underline hover:underline">
         ← Back to the drawer
       </Link>
 
-      <div className="card mt-5 p-5 sm:p-8">
-        <p className="card-label">Case file · {p.id}</p>
-        <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-4xl">
-            <h1 className="font-display text-3xl leading-[1.1] sm:text-[2.6rem]">{p.desc}</h1>
-            <p className="mt-3 text-muted">
-              {p.province !== p.region && `${p.province} · `}
-              {p.region} · {p.status}
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2 md:flex-col md:items-end">
-            <RiskStamp score={p.risk} size="lg" />
-            <AnomalyBadge flagged={p.isAnomaly} size="lg" />
-          </div>
+      <header className="mt-6">
+        <p className="kicker mb-2">
+          Case file <span className="font-mono font-medium">{p.id}</span>
+        </p>
+        <h1 className="font-display max-w-5xl text-4xl sm:text-[3.25rem]">{p.desc}</h1>
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-muted">
+          <span>
+            {p.province !== p.region && `${p.province} · `}
+            {p.region} · {p.status}
+          </span>
+          <RiskStamp score={p.risk} size="lg" />
+          <AnomalyBadge flagged={p.isAnomaly} size="lg" />
         </div>
-
-        <div className="mt-8">
-          <div className="label-mono flex justify-between">
-            <span>Progress</span>
-            <span className="tabular">{fmtPct(p.progress)}</span>
+        <div className="mt-6 max-w-xl">
+          <div className="flex justify-between text-sm">
+            <span className="font-semibold">Progress</span>
+            <span className="tabular text-muted">{fmtPct(p.progress)}</span>
           </div>
           <div
-            className="mt-1 h-2 rounded-full bg-[var(--track)]"
+            className="mt-1.5 h-2.5 bg-(--track)"
             role="progressbar"
             aria-valuenow={p.progress ?? 0}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Progress"
           >
-            <div className="h-full rounded-full bg-[var(--bar)]" style={{ width: `${Math.min(100, Math.max(0, p.progress ?? 0))}%` }} />
+            <div className="h-full bg-(--bar)" style={{ width: `${Math.min(100, Math.max(0, p.progress ?? 0))}%` }} />
           </div>
         </div>
-      </div>
+      </header>
 
-      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
         <StatTile label="Status" value={p.status} />
         <StatTile label="Budget" value={fmtPesoCompact(p.budget)} hint={fmtPeso(p.budget)} />
-        <StatTile label="Risk score" value={fmtPct(p.risk)} tone={level ?? "neutral"} hint={level ? `${level} risk` : undefined} />
-        <StatTile label="P(not completed)" value={fmtRatio(p.probNotCompleted)} hint={`P(completed) ${fmtRatio(p.probNotCompleted != null ? 1 - p.probNotCompleted : null)}`} />
+        <StatTile
+          label="Risk score"
+          value={p.risk != null ? p.risk.toFixed(1) : "—"}
+          tone={level ?? "neutral"}
+          hint={level ? `${level} risk, out of 100` : undefined}
+        />
         <StatTile
           label="Anomaly score"
           value={fmtScore(p.anomaly)}
@@ -123,13 +124,13 @@ async function CaseFile({
         />
       </div>
 
-      <div className="mt-3 grid gap-3 lg:grid-cols-5">
+      <div className="mt-14 grid gap-x-10 gap-y-14 lg:grid-cols-5">
         <Section tab="Particulars" className="lg:col-span-3">
-          <dl className="divide-y divide-line text-sm">
+          <dl className="text-sm">
             {details.map(([k, v]) => (
-              <div key={k} className="grid gap-1 py-2.5 sm:grid-cols-3 sm:gap-4">
-                <dt className="font-medium text-muted">{k}</dt>
-                <dd className="break-words sm:col-span-2">{v}</dd>
+              <div key={k} className="grid gap-1 border-b border-line py-2.5 sm:grid-cols-3 sm:gap-4">
+                <dt className="font-semibold">{k}</dt>
+                <dd className="break-words text-muted sm:col-span-2">{v}</dd>
               </div>
             ))}
           </dl>

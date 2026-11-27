@@ -33,7 +33,7 @@ async function Drawer({ searchParams }: { searchParams: PageProps<"/projects">["
   const s = summarize(pool);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-14">
       <Section tab="Search the drawer">
         <FilterBar
           basePath="/projects"
@@ -52,7 +52,7 @@ async function Drawer({ searchParams }: { searchParams: PageProps<"/projects">["
         />
       </Section>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
         <StatTile label="Files in drawer" value={fmtInt(s.count)} />
         <StatTile label="Combined budget" value={fmtPesoCompact(s.budget)} />
         <StatTile label="High risk" value={fmtInt(s.riskMix.High)} tone={s.riskMix.High ? "High" : "neutral"} />

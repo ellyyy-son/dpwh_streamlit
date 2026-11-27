@@ -25,6 +25,8 @@ export const fmtPct = (v: number | null | undefined, digits = 1) =>
 /** v is a 0–1 ratio */
 export const fmtRatio = (v: number | null | undefined, digits = 1) =>
   v == null ? NA : `${(v * 100).toFixed(digits)}%`;
+/** risk score, 0–100 */
+export const fmtRisk = (v: number | null | undefined) => (v == null ? NA : v.toFixed(1));
 export const fmtScore = (v: number | null | undefined, digits = 3) =>
   v == null ? NA : v.toFixed(digits);
 

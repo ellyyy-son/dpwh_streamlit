@@ -37,9 +37,9 @@ images.forEach((img, i) => {
 writeFileSync(join(ROOT, "app", "favicon.ico"), Buffer.concat([header, ...entries, ...images]));
 
 // Apple touch icon: opaque, full-bleed (iOS rounds the corners itself)
-const apple = await sharp({ create: { width: 180, height: 180, channels: 4, background: "#101216" } })
+const apple = await sharp({ create: { width: 180, height: 180, channels: 4, background: "#111111" } })
   .composite([{ input: await png(180) }])
-  .flatten({ background: "#101216" })
+  .flatten({ background: "#111111" })
   .png()
   .toBuffer();
 writeFileSync(join(ROOT, "app", "apple-icon.png"), apple);

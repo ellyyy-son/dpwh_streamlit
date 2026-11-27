@@ -27,7 +27,6 @@ const COLUMNS: [string, (p: Project) => unknown][] = [
   ["reportCount", (p) => p.reports],
   ["risk_score", (p) => p.risk],
   ["risk_level", (p) => riskLevel(p.risk)],
-  ["prob_not_completed", (p) => p.probNotCompleted],
   ["is_anomaly", (p) => (p.isAnomaly ? 1 : 0)],
   ["anomaly_score_scaled", (p) => p.anomaly],
 ];

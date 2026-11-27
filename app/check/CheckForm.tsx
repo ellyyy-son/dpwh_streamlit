@@ -90,12 +90,12 @@ export function CheckForm({
   const sortedRegions = [...regions].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
   return (
-    <div className="grid gap-3 lg:grid-cols-5">
-      <form onSubmit={onSubmit} className="card p-5 sm:p-7 lg:col-span-3">
-        <p className="card-label">Intake form</p>
+    <div className="grid gap-x-10 gap-y-12 lg:grid-cols-5">
+      <form onSubmit={onSubmit} className="ruled lg:col-span-3">
+        <p className="kicker mb-4">Intake form</p>
 
         <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="font-display mb-4 text-2xl">The numbers</legend>
+          <legend className="font-display mb-4 text-[1.75rem]">The numbers</legend>
           <NumberField id="budget" label="Budget (₱)" value={values.budget} onChange={set("budget")} min={0} step={1000} />
           <NumberField id="progress" label="Progress (%)" value={values.progress} onChange={set("progress")} min={0} max={100} step={1} />
           <NumberField id="duration_days" label="Duration (days)" value={values.duration_days} onChange={set("duration_days")} min={0} step={1} />
@@ -104,8 +104,8 @@ export function CheckForm({
           <NumberField id="longitude" label="Longitude" value={values.longitude} onChange={set("longitude")} step="any" />
         </fieldset>
 
-        <fieldset className="mt-8 grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
-          <legend className="font-display float-left mb-4 w-full text-2xl">The particulars</legend>
+        <fieldset className="mt-8 grid gap-4 border-t border-line-strong pt-6 sm:grid-cols-2">
+          <legend className="font-display float-left mb-4 w-full text-[1.75rem]">The particulars</legend>
           <SelectField id="region" label="Region" value={values.region} onChange={set("region")} options={sortedRegions} />
           <SelectField id="category_grouped" label="Category" value={values.category_grouped} onChange={set("category_grouped")} options={categories} />
           <SelectField id="programName" label="Program" value={values.programName} onChange={set("programName")} options={programs} />
@@ -136,16 +136,15 @@ export function CheckForm({
 
       <div className="lg:col-span-2" aria-live="polite">
         {error && (
-          <div className="card border-high p-5 text-high" role="alert">
+          <div className="ruled border-high! text-high" role="alert">
             <p className="font-display text-2xl">The check couldn&apos;t be completed.</p>
             <p className="mt-1 text-sm">{error}</p>
           </div>
         )}
         {!error && !result && (
-          <div className="card flex h-full min-h-64 flex-col items-center justify-center border-dashed p-6 text-center text-muted">
-            <span className="mb-4 grid size-14 place-items-center rounded-full border border-line bg-surface-2">
-              <MagnifierIcon width={24} height={24} />
-            </span>
+          <div className="ruled text-muted">
+            <p className="kicker mb-4">Verdict</p>
+            <MagnifierIcon width={28} height={28} className="mb-3 text-ink" />
             <p className="font-display text-2xl text-ink">Awaiting your report.</p>
             <p className="mt-1 text-sm">Fill in the intake form and run the check. The verdict shows up here.</p>
           </div>
@@ -165,28 +164,18 @@ function Verdict({ result }: { result: Result }) {
   const pos = Math.min(100, Math.max(0, ((result.scaled + span) / (2 * span)) * 100));
 
   return (
-    <div className="card p-5 sm:p-7">
-      <p className="card-label">Verdict</p>
+    <div className="ruled">
+      <p className="kicker mb-4">Verdict</p>
       {flagged ? (
-        <span className="badge badge-lg pop-in text-flag">
+        <span className="flagged flagged-lg">
           <FlagIcon width={15} height={15} /> Flagged for review
         </span>
       ) : (
-        <span className="badge badge-lg pop-in text-low">
-          <CheckIcon width={15} height={15} /> Nothing unusual
+        <span className="risk risk-lg text-low">
+          <CheckIcon width={16} height={16} /> Nothing unusual
         </span>
       )}
-      <p className="font-display mt-4 text-[2rem] leading-tight">
-        {flagged ? (
-          <>
-            This one <em>stands out</em>.
-          </>
-        ) : (
-          <>
-            This one <em>blends in</em>.
-          </>
-        )}
-      </p>
+      <p className="font-display mt-4 text-[2.25rem]">{flagged ? "This one stands out." : "This one blends in."}</p>
       <p className="mt-2 text-muted">
         {flagged
           ? "This project's profile stands out from the crowd. It's worth a closer look, though there may be a perfectly good explanation."
@@ -195,26 +184,26 @@ function Verdict({ result }: { result: Result }) {
 
       <div className="mt-6">
         <div className="flex items-baseline justify-between">
-          <p className="label-mono">Anomaly score</p>
-          <p className="tabular text-2xl font-semibold">{result.scaled.toFixed(4)}</p>
+          <p className="text-sm font-semibold">Anomaly score</p>
+          <p className="font-display tabular text-3xl">{result.scaled.toFixed(4)}</p>
         </div>
-        <div className="relative mt-3 h-2 rounded-full bg-[var(--track)]" aria-hidden>
-          <div className="absolute inset-y-0 left-1/2 right-0 rounded-r-full bg-[var(--high-fill)] opacity-25" />
-          <div className="absolute -top-1.5 bottom-[-6px] left-1/2 w-px bg-[var(--ink)]" />
+        <div className="relative mt-3 h-2.5 bg-[var(--track)]" aria-hidden>
+          <div className="absolute inset-y-0 left-1/2 right-0 bg-[var(--high-fill)] opacity-25" />
+          <div className="absolute -top-1.5 bottom-[-6px] left-1/2 w-0.5 bg-[var(--ink)]" />
           <div
-            className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--surface)]"
+            className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 border-2 border-[var(--bg)]"
             style={{ left: `${pos}%`, background: flagged ? "var(--high-fill)" : "var(--low-fill)" }}
           />
         </div>
-        <div className="label-mono mt-2 flex justify-between text-[0.6rem]!">
+        <div className="mt-2 flex justify-between text-xs text-muted">
           <span>Ordinary</span>
           <span>Flag line (0)</span>
           <span>Unusual</span>
         </div>
       </div>
 
-      <div className="mt-7 border-t border-line pt-5">
-        <p className="label-mono">Notable clues</p>
+      <div className="mt-7 border-t border-line-strong pt-4">
+        <p className="text-sm font-semibold">Notable clues</p>
         {result.clues.length || result.unknownCategories.length ? (
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
             {result.clues.map((c) => (
@@ -233,7 +222,7 @@ function Verdict({ result }: { result: Result }) {
 
       <details className="mt-6 text-sm">
         <summary className="cursor-pointer text-muted">Raw model outputs</summary>
-        <pre className="mt-2 overflow-x-auto rounded-md bg-surface-2 p-3 font-mono text-xs">
+        <pre className="mt-2 overflow-x-auto bg-surface-2 p-3 font-mono text-xs">
           {JSON.stringify(
             { anomaly_label: result.label, anomaly_score: result.decision, anomaly_score_scaled: result.scaled, input: result.input },
             null,

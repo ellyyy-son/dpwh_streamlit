@@ -42,7 +42,7 @@ export default function CaseMap({ points, height = 380 }: { points: MapPoint[]; 
   const single = points.length === 1;
 
   return (
-    <div className="case-map overflow-hidden rounded-xl border border-line" style={{ height }}>
+    <div className="case-map overflow-hidden border border-line-strong" style={{ height }}>
       <MapContainer
         {...(single ? { center: [points[0].lat, points[0].lon], zoom: 13 } : { bounds: bounds.pad(0.15) })}
         scrollWheelZoom={false}

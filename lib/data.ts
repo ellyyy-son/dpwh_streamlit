@@ -173,7 +173,6 @@ export type Summary = {
   avgRisk: number | null;
   completionRate: number | null;
   anomalies: number;
-  avgProbNotCompleted: number | null;
   riskMix: Record<RiskLevel, number>;
 };
 
@@ -181,14 +180,12 @@ export function summarize(list: Project[]): Summary {
   let budget = 0;
   let progressSum = 0, progressN = 0;
   let riskSum = 0, riskN = 0;
-  let probSum = 0, probN = 0;
   let completed = 0, anomalies = 0;
   const riskMix: Record<RiskLevel, number> = { Low: 0, Medium: 0, High: 0 };
   for (const p of list) {
     if (p.budget != null) budget += p.budget;
     if (p.progress != null) { progressSum += p.progress; progressN++; }
     if (p.risk != null) { riskSum += p.risk; riskN++; }
-    if (p.probNotCompleted != null) { probSum += p.probNotCompleted; probN++; }
     if (p.completed) completed++;
     if (p.isAnomaly) anomalies++;
     const lvl = riskLevel(p.risk);
@@ -201,7 +198,6 @@ export function summarize(list: Project[]): Summary {
     avgRisk: riskN ? riskSum / riskN : null,
     completionRate: list.length ? completed / list.length : null,
     anomalies,
-    avgProbNotCompleted: probN ? probSum / probN : null,
     riskMix,
   };
 }
