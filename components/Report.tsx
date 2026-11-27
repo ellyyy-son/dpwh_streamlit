@@ -62,6 +62,9 @@ export function Report({
   const anomalies = topAnomalies(projects, 20);
   const all = paginate(sortedByRisk(projects), page);
   const params = { ...baseParams, ...filters };
+  // sections are labelled Exhibit A, B, C… in page order
+  const exhibit = (i: number) => `Exhibit ${String.fromCharCode(65 + i)}`;
+  const n = breakdowns.length;
 
   const breakdownDefs: Record<Breakdown, { title: string; label: string; rows: () => ReturnType<typeof groupBy>; href?: (k: string) => string; note?: string }> = {
     region: {
@@ -106,7 +109,7 @@ export function Report({
           const d = breakdownDefs[b];
           const lastOdd = breakdowns.length % 2 === 1 && i === breakdowns.length - 1;
           return (
-            <Section key={b} tab={d.title} note={d.note} className={lastOdd ? "xl:col-span-2" : ""}>
+            <Section key={b} tab={exhibit(i)} title={d.title} note={d.note} className={lastOdd ? "xl:col-span-2" : ""}>
               <GroupTable rows={d.rows()} label={d.label} hrefFor={d.href} />
             </Section>
           );
@@ -114,7 +117,7 @@ export function Report({
       </div>
 
       <MapSection
-        tab="High-risk projects"
+        tab={`${exhibit(n)} · High-risk projects`}
         title={highRiskMin != null ? `Projects with a risk score of ${highRiskMin} or more` : "The 20 highest-risk projects"}
         note="Ranked by risk score, then anomaly score. Showing up to 20."
         projects={highRisk}
@@ -123,7 +126,7 @@ export function Report({
       />
 
       <MapSection
-        tab="Unusual projects"
+        tab={`${exhibit(n + 1)} · Unusual projects`}
         title="Projects the anomaly model flagged"
         note="Ranked by anomaly score. Showing up to 20. Red rings on the map mark flagged projects."
         projects={anomalies}
@@ -133,7 +136,7 @@ export function Report({
 
       <Section
         id="evidence"
-        tab="Evidence locker"
+        tab={`${exhibit(n + 2)} · Evidence locker`}
         title={`All ${fmtInt(s.count)} projects`}
         note="Sorted by risk score."
       >

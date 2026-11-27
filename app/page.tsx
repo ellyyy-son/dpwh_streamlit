@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { DotMap } from "@/components/DotMap";
 import { BuildingIcon, FingerprintIcon, FolderIcon, PinIcon } from "@/components/icons";
 import { GroupTable, ProjectTable, RiskMixBar, Section, StatTile } from "@/components/ui";
 import { getDataset, groupBy, summarize, topAnomalies } from "@/lib/data";
@@ -40,32 +41,43 @@ export default function Home() {
 
   return (
     <>
-      <section className="max-w-4xl">
-        <p className="kicker mb-3">The Bureau</p>
-        <h1 className="font-display text-5xl sm:text-[4.5rem]">
-          {fmtInt(s.anomalies)} DPWH projects don&apos;t fit the pattern.
-        </h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-          We ran all {fmtInt(s.count)} infrastructure projects on file through two models. One estimates how likely each
-          project is to go unfinished. The other flags projects whose numbers look unusual next to everything else.
-          Here&apos;s where to start digging.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/projects" className="btn">
-            Open the case files
-          </Link>
-          <Link href="/check" className="btn btn-ghost">
-            Run a background check
-          </Link>
+      <section className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
+        <div>
+          <p className="kicker mb-3">The Bureau</p>
+          <h1 className="font-display text-5xl sm:text-[4.5rem]">
+            {fmtInt(s.anomalies)} DPWH projects don&apos;t fit the pattern.
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
+            We ran all {fmtInt(s.count)} infrastructure projects on file through two models. One estimates how likely
+            each project is to go unfinished. The other flags projects whose numbers look unusual next to everything
+            else. A flag only means a project stands out. It doesn&apos;t mean anything is{" "}
+            <span className="redact" tabIndex={0} title="A flag is a lead, not a verdict">
+              wrong
+            </span>
+            .
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/projects" className="btn">
+              Open the case files
+            </Link>
+            <Link href="/check" className="btn btn-ghost">
+              Run a background check
+            </Link>
+          </div>
+
+          <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-8">
+            <StatTile label="Projects on file" value={fmtCompact(s.count)} hint={`${fmtRatio(s.completionRate)} completed`} title={fmtInt(s.count)} />
+            <StatTile label="Total budget" value={fmtPesoCompact(s.budget)} hint="Across all regions" />
+            <StatTile label="Flagged as unusual" value={fmtInt(s.anomalies)} hint={`${fmtRatio(s.anomalies / s.count)} of projects`} />
+            <StatTile label="High risk" value={fmtInt(s.riskMix.High)} tone="High" hint={`Average risk score ${fmtRisk(s.avgRisk)} / 100`} />
+          </div>
+        </div>
+
+        <div className="mx-auto w-full max-w-[360px]">
+          <p className="kicker mb-1">Where the flags are</p>
+          <DotMap total={s.count} />
         </div>
       </section>
-
-      <div className="mt-14 grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
-        <StatTile label="Projects on file" value={fmtCompact(s.count)} hint={`${fmtRatio(s.completionRate)} completed`} title={fmtInt(s.count)} />
-        <StatTile label="Total budget" value={fmtPesoCompact(s.budget)} hint="Across all regions" />
-        <StatTile label="Flagged as unusual" value={fmtInt(s.anomalies)} hint={`${fmtRatio(s.anomalies / s.count)} of projects`} />
-        <StatTile label="High risk" value={fmtInt(s.riskMix.High)} tone="High" hint={`Average risk score ${fmtRisk(s.avgRisk)} / 100`} />
-      </div>
 
       <Section className="mt-14" tab="Risk mix, nationwide" note="Risk score bands: low under 30, medium 30–59, high 60 and up.">
         <RiskMixBar mix={s.riskMix} />

@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { CaseMapLazy } from "@/components/CaseMapLazy";
+import { Lineup } from "@/components/Lineup";
 import { AnomalyBadge, Loading, RiskStamp, Section, StatTile } from "@/components/ui";
-import { getDataset, param, riskLevel } from "@/lib/data";
-import { fmtDate, fmtInt, fmtPct, fmtPeso, fmtPesoCompact, fmtScore, qs, yesNo } from "@/lib/format";
+import { getDataset, param } from "@/lib/data";
+import { getDistribution } from "@/lib/distributions";
+import { fmtDate, fmtInt, fmtPct, fmtPeso, fmtPesoCompact, qs, yesNo } from "@/lib/format";
 import { toPoints } from "@/lib/points";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[id]">): Promise<Metadata> {
@@ -35,7 +37,6 @@ async function CaseFile({
   if (!p) notFound();
 
   const back = qs({ region: param(sp.region), province: param(sp.province), status: param(sp.status) });
-  const level = riskLevel(p.risk);
 
   const details: [string, ReactNode][] = [
     ["Description", p.desc],
@@ -110,22 +111,30 @@ async function CaseFile({
       <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
         <StatTile label="Status" value={p.status} />
         <StatTile label="Budget" value={fmtPesoCompact(p.budget)} hint={fmtPeso(p.budget)} />
-        <StatTile
-          label="Risk score"
-          value={p.risk != null ? p.risk.toFixed(1) : "—"}
-          tone={level ?? "neutral"}
-          hint={level ? `${level} risk, out of 100` : undefined}
-        />
-        <StatTile
-          label="Anomaly score"
-          value={fmtScore(p.anomaly)}
-          hint={p.isAnomaly ? "Above the flag line" : "Below the flag line"}
-          title="Higher = more unusual. Projects above 0 are flagged."
-        />
+        <div className="col-span-2 min-w-0 border-t border-ink pt-2.5 lg:col-span-1">
+          <Lineup
+            title="Risk score"
+            dist={getDistribution("risk")}
+            value={p.risk}
+            format={(v) => v.toFixed(1)}
+            markers={[{ at: 60, label: "High risk" }]}
+            higherLabel="riskier"
+          />
+        </div>
+        <div className="col-span-2 min-w-0 border-t border-ink pt-2.5 lg:col-span-1">
+          <Lineup
+            title="Anomaly score"
+            dist={getDistribution("anomaly")}
+            value={p.anomaly}
+            format={(v) => v.toFixed(3)}
+            markers={[{ at: 0, label: "Flag line" }]}
+            higherLabel="more unusual"
+          />
+        </div>
       </div>
 
       <div className="mt-14 grid gap-x-10 gap-y-14 lg:grid-cols-5">
-        <Section tab="Particulars" className="lg:col-span-3">
+        <Section tab="Exhibit A" title="Particulars" className="lg:col-span-3">
           <dl className="text-sm">
             {details.map(([k, v]) => (
               <div key={k} className="grid gap-1 border-b border-line py-2.5 sm:grid-cols-3 sm:gap-4">
@@ -135,7 +144,7 @@ async function CaseFile({
             ))}
           </dl>
         </Section>
-        <Section tab="Scene of the project" className="lg:col-span-2" note="Plotted from the coordinates on file.">
+        <Section tab="Exhibit B" title="Scene of the project" className="lg:col-span-2" note="Plotted from the coordinates on file.">
           <CaseMapLazy points={toPoints([p])} height={420} />
         </Section>
       </div>
