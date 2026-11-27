@@ -47,3 +47,15 @@ Production: `npm run build && npm start`. Node 22.18+ is required. The app deplo
 - **Anomaly score**: higher means more unusual. A score above 0 means the Isolation Forest flags the project (about 5% of projects).
 
 A flag is a lead, not a verdict. These are statistical signals that point to projects worth a closer look. They are not findings of wrongdoing.
+
+## Link previews
+
+Sharing a link shows a preview card (Open Graph / X cards):
+
+- `app/opengraph-image.tsx` renders the site card (headline plus the dot map).
+- `app/projects/[id]/opengraph-image.tsx` renders a card per case file (title, region, risk score, flag).
+- Fonts for these images live in `assets/fonts/` (OFL-licensed Archivo Narrow and Public Sans).
+- Absolute URLs use `https://dpwh.ellyson.dev`. Set `NEXT_PUBLIC_SITE_URL` to change it.
+
+To check a deployed preview, paste the URL into the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/)
+(it also refreshes Messenger's cached preview) or [opengraph.xyz](https://www.opengraph.xyz/).

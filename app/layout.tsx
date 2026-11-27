@@ -10,10 +10,37 @@ const body = Public_Sans({ variable: "--font-body", subsets: ["latin"] });
 const headline = Archivo_Narrow({ variable: "--font-headline", subsets: ["latin"], weight: ["600", "700"] });
 const mono = IBM_Plex_Mono({ variable: "--font-mono-face", subsets: ["latin"], weight: ["400", "500"] });
 
+const DESCRIPTION =
+  "Risk scores and anomaly flags for 206,053 DPWH infrastructure projects. Check projects, regions and contractors for unusual patterns.";
+
+/** Public URL used for absolute links in previews. Override with NEXT_PUBLIC_SITE_URL. */
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://dpwh.ellyson.dev";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "DPWH Case Files", template: "%s · DPWH Case Files" },
-  description:
-    "Risk and anomaly tracker for DPWH infrastructure projects. Check projects, regions and contractors for unusual patterns.",
+  description: DESCRIPTION,
+  applicationName: "DPWH Case Files",
+  openGraph: {
+    type: "website",
+    siteName: "DPWH Case Files",
+    locale: "en_PH",
+    title: "DPWH Case Files",
+    description: DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DPWH Case Files",
+    description: DESCRIPTION,
+  },
+};
+
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#121212" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

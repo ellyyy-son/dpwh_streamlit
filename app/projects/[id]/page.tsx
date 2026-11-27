@@ -6,14 +6,34 @@ import { Suspense } from "react";
 import { CaseMapLazy } from "@/components/CaseMapLazy";
 import { Lineup } from "@/components/Lineup";
 import { AnomalyBadge, Loading, RiskStamp, Section, StatTile } from "@/components/ui";
-import { getDataset, param } from "@/lib/data";
+import { getDataset, param, riskLevel } from "@/lib/data";
 import { getDistribution } from "@/lib/distributions";
 import { fmtDate, fmtInt, fmtPct, fmtPeso, fmtPesoCompact, qs, yesNo } from "@/lib/format";
 import { toPoints } from "@/lib/points";
 
 export async function generateMetadata({ params }: PageProps<"/projects/[id]">): Promise<Metadata> {
   const { id } = await params;
-  return { title: `Case ${decodeURIComponent(id)}` };
+  const p = getDataset().byId.get(decodeURIComponent(id));
+  if (!p) return { title: "Case not found" };
+
+  const level = riskLevel(p.risk);
+  const title = `${p.desc.length > 70 ? `${p.desc.slice(0, 69).trimEnd()}…` : p.desc} (${p.id})`;
+  const description = [
+    `${p.province !== p.region ? `${p.province}, ` : ""}${p.region} · ${p.status}.`,
+    p.risk != null ? `Risk score ${p.risk.toFixed(1)}/100${level ? ` (${level.toLowerCase()})` : ""}.` : "",
+    p.isAnomaly ? "Flagged as unusual by the anomaly model." : "Not flagged by the anomaly model.",
+    p.budget != null ? `Budget ${fmtPesoCompact(p.budget)}.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/projects/${encodeURIComponent(p.id)}` },
+    openGraph: { title, description, type: "article", url: `/projects/${encodeURIComponent(p.id)}` },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default function CaseFilePage({ params, searchParams }: PageProps<"/projects/[id]">) {
