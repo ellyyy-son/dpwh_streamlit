@@ -7,6 +7,9 @@ export const alt = "DPWH Case Files: project case file";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
+// Cache rendered cards at the edge so crawlers get them instantly (data only changes on redeploy)
+const CDN_CACHE = { "Cache-Control": "public, max-age=3600, s-maxage=604800, stale-while-revalidate=86400" };
+
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
@@ -22,7 +25,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
           <div style={{ fontFamily: "Archivo Narrow", fontSize: 80, marginTop: 120, color: C.ink }}>Case not found.</div>
         </div>
       ),
-      { ...size, fonts },
+      { ...size, fonts, headers: CDN_CACHE },
     );
   }
 
@@ -71,7 +74,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         </div>
       </div>
     ),
-    { ...size, fonts },
+    { ...size, fonts, headers: CDN_CACHE },
   );
 }
 
