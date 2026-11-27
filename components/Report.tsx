@@ -50,7 +50,7 @@ export function Report({
 }) {
   if (!projects.length) {
     return (
-      <div className="sheet">
+      <div className="card">
         <Empty>No projects match these filters. Try widening the search.</Empty>
       </div>
     );
@@ -82,7 +82,7 @@ export function Report({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Total projects" value={fmtInt(s.count)} />
         <StatTile label="Total budget" value={fmtPesoCompact(s.budget)} />
@@ -96,13 +96,13 @@ export function Report({
         <StatTile label="Average risk score" value={fmtPct(s.avgRisk)} tone={level ?? "neutral"} hint={level ? `${level} risk on average` : undefined} />
         <StatTile label="Flagged as unusual" value={fmtInt(s.anomalies)} hint={`${fmtRatio(s.anomalies / s.count)} of ${noun}`} />
         <StatTile label="Avg P(not completed)" value={fmtRatio(s.avgProbNotCompleted)} />
-        <div className="sheet col-span-2 p-4 lg:col-span-1">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Risk mix</p>
+        <div className="card col-span-2 p-4 sm:p-5 lg:col-span-1">
+          <p className="label-mono mb-3">Risk mix</p>
           <RiskMixBar mix={s.riskMix} />
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid gap-3 xl:grid-cols-2">
         {breakdowns.map((b, i) => {
           const d = breakdownDefs[b];
           const lastOdd = breakdowns.length % 2 === 1 && i === breakdowns.length - 1;

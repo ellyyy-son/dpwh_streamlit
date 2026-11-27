@@ -39,9 +39,14 @@ export function ThemeToggle() {
 
   const label = theme === "dark" ? "Switch on the desk lamp (light mode)" : "Night shift (dark mode)";
   return (
-    <button type="button" onClick={toggle} className="btn btn-ghost min-h-9! px-3! text-sm" aria-label={label} title={label}>
-      <LampIcon width={18} height={18} />
-      <span className="hidden sm:inline">{theme === "dark" ? "Lamp on" : "Night shift"}</span>
+    <button
+      type="button"
+      onClick={toggle}
+      className="grid size-9 cursor-pointer place-items-center rounded-full border border-line-strong text-ink transition-colors hover:bg-surface-2"
+      aria-label={label}
+      title={label}
+    >
+      <LampIcon width={17} height={17} className={theme === "dark" ? "text-accent" : ""} />
     </button>
   );
 }

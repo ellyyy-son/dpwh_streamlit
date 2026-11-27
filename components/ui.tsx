@@ -19,11 +19,11 @@ export function PageHeader({
   aside?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="max-w-3xl">
-        <p className="font-display mb-1 text-sm uppercase tracking-widest text-stamp">{kicker}</p>
-        <h1 className="font-display text-3xl leading-tight sm:text-4xl">{title}</h1>
-        {children && <div className="mt-3 text-muted">{children}</div>}
+        <p className="card-label mb-4!">{kicker}</p>
+        <h1 className="font-display text-[2.6rem] leading-[1.05] sm:text-6xl">{title}</h1>
+        {children && <div className="mt-4 max-w-2xl text-[1.05rem] leading-relaxed text-muted">{children}</div>}
       </div>
       {aside}
     </div>
@@ -46,12 +46,12 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section id={id} className={`${tab ? "folder" : "sheet"} scroll-mt-6 p-4 sm:p-6 ${className}`}>
-      {tab && <span className="folder-tab">{tab}</span>}
+    <section id={id} className={`card scroll-mt-28 p-5 sm:p-6 ${className}`}>
+      {tab && <p className="card-label">{tab}</p>}
       {(title || note) && (
-        <div className="mb-4">
-          {title && <h2 className="text-lg font-semibold">{title}</h2>}
-          {note && <p className="mt-1 text-sm text-muted">{note}</p>}
+        <div className="mb-5">
+          {title && <h2 className="font-display text-[1.65rem] leading-tight">{title}</h2>}
+          {note && <p className="mt-1.5 text-sm text-muted">{note}</p>}
         </div>
       )}
       {children}
@@ -84,9 +84,9 @@ export function StatTile({
   title?: string;
 }) {
   return (
-    <div className="sheet flex flex-col gap-1 p-4" title={title}>
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
-      <p className={`tabular text-2xl font-semibold sm:text-[1.7rem] ${toneText[tone]}`}>{value}</p>
+    <div className="card flex flex-col gap-2 p-4 sm:p-5" title={title}>
+      <p className="label-mono">{label}</p>
+      <p className={`tabular text-[1.65rem] font-semibold leading-none tracking-tight sm:text-3xl ${toneText[tone]}`}>{value}</p>
       {hint && <p className="text-xs text-muted">{hint}</p>}
     </div>
   );
@@ -97,7 +97,7 @@ export function RiskStamp({ score, size = "sm" }: { score: number | null | undef
   if (!lvl) return <span className="text-muted">—</span>;
   return (
     <span
-      className={`stamp ${size === "lg" ? "stamp-lg stamp-in" : "text-[0.7rem]"} ${toneText[lvl]}`}
+      className={`badge dot ${size === "lg" ? "badge-lg pop-in" : ""} ${toneText[lvl]}`}
       title={score != null ? `Risk score ${score.toFixed(1)} / 100` : undefined}
     >
       {lvl} risk
@@ -108,12 +108,12 @@ export function RiskStamp({ score, size = "sm" }: { score: number | null | undef
 export function AnomalyBadge({ flagged, size = "sm" }: { flagged: boolean | null | undefined; size?: "sm" | "lg" }) {
   if (flagged == null) return <span className="text-muted">—</span>;
   return flagged ? (
-    <span className={`stamp ${size === "lg" ? "stamp-lg stamp-in" : "text-[0.7rem]"} text-stamp`}>
-      <FlagIcon width={size === "lg" ? 18 : 12} height={size === "lg" ? 18 : 12} /> Flagged
+    <span className={`badge ${size === "lg" ? "badge-lg pop-in" : ""} text-flag`}>
+      <FlagIcon width={size === "lg" ? 15 : 11} height={size === "lg" ? 15 : 11} /> Flagged
     </span>
   ) : (
-    <span className={`inline-flex items-center gap-1 text-muted ${size === "lg" ? "font-display text-lg" : "text-xs"}`}>
-      <CheckIcon width={size === "lg" ? 18 : 12} height={size === "lg" ? 18 : 12} /> Not flagged
+    <span className={`badge ${size === "lg" ? "badge-lg pop-in" : ""} text-muted`}>
+      <CheckIcon width={size === "lg" ? 15 : 11} height={size === "lg" ? 15 : 11} /> Not flagged
     </span>
   );
 }
@@ -212,7 +212,7 @@ export function GroupTable({
               <td className="num">
                 <span className={r.avgRisk == null ? "" : toneText[riskLevel(r.avgRisk)!]}>{fmtPct(r.avgRisk)}</span>
               </td>
-              <td className="num">{r.anomalies ? <span className="text-stamp">{fmtInt(r.anomalies)}</span> : "0"}</td>
+              <td className="num">{r.anomalies ? <span className="text-flag">{fmtInt(r.anomalies)}</span> : "0"}</td>
               <td className="num">{fmtPct(r.avgProgress)}</td>
             </tr>
           ))}
@@ -260,7 +260,7 @@ export function ProjectTable({
                 <Link href={`/projects/${encodeURIComponent(p.id)}`} className="font-mono text-[0.8rem] font-medium">
                   {p.id}
                 </Link>
-                <span className="mt-0.5 line-clamp-2 block text-muted" title={p.desc}>
+                <span className="mt-1 line-clamp-2 block text-[0.8rem] leading-snug text-muted" title={p.desc}>
                   {p.desc}
                 </span>
               </td>
@@ -340,8 +340,10 @@ export function Pagination({
 export function Empty({ title = "The trail's gone cold.", children, compact }: { title?: string; children?: ReactNode; compact?: boolean }) {
   return (
     <div className={`flex flex-col items-center text-center text-muted ${compact ? "py-6" : "py-14"}`}>
-      <MagnifierIcon width={compact ? 28 : 40} height={compact ? 28 : 40} className="mb-2 opacity-60" />
-      <p className="font-display text-ink">{title}</p>
+      <span className={`mb-3 grid place-items-center rounded-full border border-line bg-surface-2 ${compact ? "size-10" : "size-14"}`}>
+        <MagnifierIcon width={compact ? 18 : 24} height={compact ? 18 : 24} />
+      </span>
+      <p className={`font-display text-ink ${compact ? "text-xl" : "text-2xl"}`}>{title}</p>
       <p className="mt-1 text-sm">{children ?? "Nothing matches these filters."}</p>
     </div>
   );
@@ -350,8 +352,13 @@ export function Empty({ title = "The trail's gone cold.", children, compact }: {
 export function Loading({ message = "Dusting for fingerprints…" }: { message?: string }) {
   return (
     <div className="flex flex-col items-center py-20 text-muted" role="status">
-      <MagnifierIcon width={44} height={44} className="magnify-sweep text-ink" />
-      <p className="font-display mt-4">{message}</p>
+      <MagnifierIcon width={40} height={40} className="magnify-sweep text-ink" />
+      <p className="label-mono mt-5">{message}</p>
+      <div className="mt-5 flex w-56 flex-col gap-2" aria-hidden>
+        <span className="redacted w-full" />
+        <span className="redacted w-4/5" style={{ animationDelay: "0.2s" }} />
+        <span className="redacted w-3/5" style={{ animationDelay: "0.4s" }} />
+      </div>
     </div>
   );
 }

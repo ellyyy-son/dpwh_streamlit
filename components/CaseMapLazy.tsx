@@ -6,7 +6,7 @@ import type { MapPoint } from "./CaseMap";
 const CaseMap = dynamic(() => import("./CaseMap"), {
   ssr: false,
   loading: () => (
-    <div className="font-display grid h-[380px] place-items-center rounded-md border border-dashed border-line-strong text-sm text-muted">
+    <div className="label-mono grid h-[380px] place-items-center rounded-xl border border-dashed border-line-strong">
       Unfolding the map…
     </div>
   ),
@@ -15,7 +15,7 @@ const CaseMap = dynamic(() => import("./CaseMap"), {
 export function CaseMapLazy({ points, height }: { points: MapPoint[]; height?: number }) {
   if (!points.length) {
     return (
-      <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-muted">
+      <p className="rounded-xl border border-dashed border-line-strong p-6 text-center text-sm text-muted">
         No coordinates on file for these projects.
       </p>
     );

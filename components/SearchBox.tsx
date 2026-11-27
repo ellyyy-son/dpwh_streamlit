@@ -122,7 +122,7 @@ export function SearchBox({
         <ul
           id={listId}
           role="listbox"
-          className="sheet absolute z-[1000] mt-1 max-h-80 w-full overflow-auto py-1"
+          className="card absolute z-[1000] mt-1.5 max-h-80 w-full overflow-auto p-1"
         >
           {items.length === 0 ? (
             <li className="px-3 py-2 text-sm text-muted">{loading ? "Searching the archives…" : "No leads match that."}</li>
@@ -133,7 +133,7 @@ export function SearchBox({
                 id={`${id}-opt-${i}`}
                 role="option"
                 aria-selected={i === active}
-                className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-paper-2" : ""}`}
+                className={`cursor-pointer rounded-lg px-3 py-2 text-sm ${i === active ? "bg-surface-2" : ""}`}
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => {
                   e.preventDefault();

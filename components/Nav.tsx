@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
 
 export const NAV = [
   { href: "/", label: "The Bureau" },
@@ -14,8 +14,8 @@ export const NAV = [
 
 function Tabs({ pathname }: { pathname: string | null }) {
   return (
-    <nav aria-label="Sections" className="-mb-px overflow-x-auto">
-      <ul className="flex min-w-max gap-1 px-4 sm:px-6">
+    <nav aria-label="Sections" className="overflow-x-auto">
+      <ul className="flex min-w-max gap-1 rounded-full border border-line bg-surface p-1">
         {NAV.map((item) => {
           const active =
             pathname != null && (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href));
@@ -24,10 +24,8 @@ function Tabs({ pathname }: { pathname: string | null }) {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`font-display block rounded-t-md border border-b-0 px-3 py-2 text-sm no-underline transition-colors sm:px-4 ${
-                  active
-                    ? "border-line-strong bg-paper text-ink"
-                    : "border-transparent bg-folder/60 text-folder-ink hover:bg-folder"
+                className={`block rounded-full px-3.5 py-1.5 text-sm no-underline transition-colors ${
+                  active ? "bg-ink font-medium text-bg" : "text-muted hover:bg-surface-2 hover:text-ink"
                 }`}
               >
                 {item.label}
@@ -41,7 +39,21 @@ function Tabs({ pathname }: { pathname: string | null }) {
 }
 
 function ActiveTabs() {
-  return <Tabs pathname={usePathname()} />;
+  const pathname = usePathname();
+  const ref = useRef<HTMLDivElement>(null);
+  // on narrow screens the nav scrolls sideways; keep the current section visible
+  useEffect(() => {
+    const nav = ref.current?.querySelector("nav");
+    const active = ref.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && active && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollTo({ left: active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2 });
+    }
+  }, [pathname]);
+  return (
+    <div ref={ref} className="contents">
+      <Tabs pathname={pathname} />
+    </div>
+  );
 }
 
 export function Nav() {

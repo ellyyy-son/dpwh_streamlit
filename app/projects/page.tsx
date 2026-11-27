@@ -33,7 +33,7 @@ async function Drawer({ searchParams }: { searchParams: PageProps<"/projects">["
   const s = summarize(pool);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <Section tab="Search the drawer">
         <FilterBar
           basePath="/projects"

@@ -33,7 +33,7 @@ async function Precinct({ searchParams }: { searchParams: PageProps<"/regions">[
         </p>
       </PageHeader>
 
-      <div className="space-y-6">
+      <div className="space-y-3">
         <Section tab="Filters">
           <FilterBar
             basePath="/regions"

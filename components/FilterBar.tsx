@@ -65,7 +65,7 @@ export function FilterBar({
           </div>
         ))}
       </div>
-      <p className="font-display h-5 text-sm text-muted" aria-live="polite">
+      <p className="label-mono h-4" aria-live="polite">
         {pending ? "Pulling files from the cabinet…" : ""}
       </p>
     </div>

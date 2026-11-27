@@ -72,29 +72,28 @@ async function CaseFile({
 
   return (
     <>
-      <Link href={`/projects${back}`} className="text-sm">
+      <Link href={`/projects${back}`} className="label-mono no-underline hover:text-ink">
         ← Back to the drawer
       </Link>
 
-      <div className="folder clip mt-8 p-5 sm:p-8">
-        <span className="folder-tab">Case file · {p.id}</span>
+      <div className="card mt-5 p-5 sm:p-8">
+        <p className="card-label">Case file · {p.id}</p>
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-3xl">
-            <p className="font-mono text-sm text-muted">{p.id}</p>
-            <h1 className="font-display mt-1 text-2xl leading-snug sm:text-3xl">{p.desc}</h1>
-            <p className="mt-2 text-muted">
+          <div className="max-w-4xl">
+            <h1 className="font-display text-3xl leading-[1.1] sm:text-[2.6rem]">{p.desc}</h1>
+            <p className="mt-3 text-muted">
               {p.province !== p.region && `${p.province} · `}
               {p.region} · {p.status}
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-4 md:flex-col md:items-end">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 md:flex-col md:items-end">
             <RiskStamp score={p.risk} size="lg" />
             <AnomalyBadge flagged={p.isAnomaly} size="lg" />
           </div>
         </div>
 
-        <div className="mt-6">
-          <div className="flex justify-between text-xs text-muted">
+        <div className="mt-8">
+          <div className="label-mono flex justify-between">
             <span>Progress</span>
             <span className="tabular">{fmtPct(p.progress)}</span>
           </div>
@@ -111,7 +110,7 @@ async function CaseFile({
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatTile label="Status" value={p.status} />
         <StatTile label="Budget" value={fmtPesoCompact(p.budget)} hint={fmtPeso(p.budget)} />
         <StatTile label="Risk score" value={fmtPct(p.risk)} tone={level ?? "neutral"} hint={level ? `${level} risk` : undefined} />
@@ -124,9 +123,9 @@ async function CaseFile({
         />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-5">
+      <div className="mt-3 grid gap-3 lg:grid-cols-5">
         <Section tab="Particulars" className="lg:col-span-3">
-          <dl className="divide-y divide-dashed divide-line text-sm">
+          <dl className="divide-y divide-line text-sm">
             {details.map(([k, v]) => (
               <div key={k} className="grid gap-1 py-2.5 sm:grid-cols-3 sm:gap-4">
                 <dt className="font-medium text-muted">{k}</dt>

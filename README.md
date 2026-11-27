@@ -38,6 +38,8 @@ Production: `npm run build && npm start`. Node 22.18+ is required. The app deplo
   ```
   The current port matches sklearn to within 1e-9 and gives the same label on every fixture row.
 - Maps use Leaflet with OpenStreetMap tiles.
+- The app icon lives in `app/icon.svg`. After editing it, run `node scripts/build-icons.mjs` to regenerate
+  `app/favicon.ico` and `app/apple-icon.png`.
 
 ## Reading the scores
 

@@ -35,7 +35,7 @@ async function Dossier({ searchParams }: { searchParams: PageProps<"/contractors
         </p>
       </PageHeader>
 
-      <div className="space-y-6">
+      <div className="space-y-3">
         <Section tab="Search">
           <div className="grid gap-4">
             <SearchBox
@@ -62,7 +62,7 @@ async function Dossier({ searchParams }: { searchParams: PageProps<"/contractors
         </Section>
 
         {name && !own && (
-          <div className="sheet">
+          <div className="card">
             <Empty title="No dossier under that name.">
               Check the spelling, or use the search box above.
             </Empty>
@@ -117,7 +117,7 @@ function BusiestContractors() {
                   <td className="num">{fmtInt(r.count)}</td>
                   <td className="num">{fmtPesoCompact(r.budget)}</td>
                   <td className={`num ${lvl ? `text-${lvl.toLowerCase()}` : ""}`}>{fmtPct(r.avgRisk)}</td>
-                  <td className="num">{r.anomalies ? <span className="text-stamp">{fmtInt(r.anomalies)}</span> : "0"}</td>
+                  <td className="num">{r.anomalies ? <span className="text-flag">{fmtInt(r.anomalies)}</span> : "0"}</td>
                 </tr>
               );
             })}
