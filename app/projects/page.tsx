@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import { FilterBar } from "@/components/FilterBar";
 import { SearchBox } from "@/components/SearchBox";
@@ -26,7 +27,14 @@ export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
 
 async function Drawer({ searchParams }: { searchParams: PageProps<"/projects">["searchParams"] }) {
   const sp = await searchParams;
-  const filters = { region: param(sp.region), province: param(sp.province), status: param(sp.status) };
+  return <DrawerBody region={param(sp.region)} province={param(sp.province)} status={param(sp.status)} />;
+}
+
+/** Cached per filter combination; the data only changes on redeploy. */
+async function DrawerBody({ region, province, status }: { region?: string; province?: string; status?: string }) {
+  "use cache";
+  cacheLife("max");
+  const filters = { region, province, status };
   const { projects } = getDataset();
   const opts = filterOptions(projects, filters);
   const pool = applyFilters(projects, filters);

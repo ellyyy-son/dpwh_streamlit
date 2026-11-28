@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -56,8 +57,16 @@ export default function CaseFilePage({ params }: PageProps<"/projects/[id]">) {
 
 async function CaseFile({ params }: { params: PageProps<"/projects/[id]">["params"] }) {
   const { id } = await params;
-  const p = getDataset().byId.get(decodeURIComponent(id));
-  if (!p) notFound();
+  const key = decodeURIComponent(id);
+  if (!getDataset().byId.has(key)) notFound();
+  return <CaseFileBody id={key} />;
+}
+
+/** Rendered once per case and cached; the data only changes on redeploy. */
+async function CaseFileBody({ id }: { id: string }) {
+  "use cache";
+  cacheLife("max");
+  const p = getDataset().byId.get(id)!;
 
   const details: [string, ReactNode][] = [
     ["Description", p.desc],

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import { FilterBar } from "@/components/FilterBar";
 import { Report } from "@/components/Report";
@@ -20,8 +21,24 @@ export default function ContractorsPage({ searchParams }: PageProps<"/contractor
 
 async function Dossier({ searchParams }: { searchParams: PageProps<"/contractors">["searchParams"] }) {
   const sp = await searchParams;
-  const name = param(sp.name);
-  const filters = { region: param(sp.region), province: param(sp.province), status: param(sp.status) };
+  return (
+    <DossierBody
+      name={param(sp.name)}
+      region={param(sp.region)}
+      province={param(sp.province)}
+      status={param(sp.status)}
+      page={param(sp.page)}
+    />
+  );
+}
+
+type Args = { name?: string; region?: string; province?: string; status?: string; page?: string };
+
+/** Cached per contractor + filter combination; the data only changes on redeploy. */
+async function DossierBody({ name, region, province, status, page }: Args) {
+  "use cache";
+  cacheLife("max");
+  const filters = { region, province, status };
   const ds = getDataset();
   const own = name ? ds.byContractor.get(name) : undefined;
 
@@ -75,7 +92,7 @@ async function Dossier({ searchParams }: { searchParams: PageProps<"/contractors
             basePath="/contractors"
             baseParams={{ name }}
             filters={filters}
-            page={param(sp.page)}
+            page={page}
             breakdowns={["region", "category"]}
             projectColumns={["region", "province", "status"]}
             highRiskMin={60}

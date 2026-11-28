@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 import { FilterBar } from "@/components/FilterBar";
 import { Report } from "@/components/Report";
@@ -18,7 +19,18 @@ export default function RegionsPage({ searchParams }: PageProps<"/regions">) {
 
 async function Precinct({ searchParams }: { searchParams: PageProps<"/regions">["searchParams"] }) {
   const sp = await searchParams;
-  const filters = { region: param(sp.region), province: param(sp.province), status: param(sp.status) };
+  return (
+    <PrecinctBody region={param(sp.region)} province={param(sp.province)} status={param(sp.status)} page={param(sp.page)} />
+  );
+}
+
+type Args = { region?: string; province?: string; status?: string; page?: string };
+
+/** Cached per filter combination; the data only changes on redeploy. */
+async function PrecinctBody({ region: regionParam, province, status, page }: Args) {
+  "use cache";
+  cacheLife("max");
+  const filters = { region: regionParam, province, status };
   const { projects } = getDataset();
   const opts = filterOptions(projects, filters);
   const region = filters.region && opts.regions.includes(filters.region) ? filters.region : undefined;
@@ -55,7 +67,7 @@ async function Precinct({ searchParams }: { searchParams: PageProps<"/regions">[
             basePath="/regions"
             baseParams={{}}
             filters={{ ...filters, region }}
-            page={param(sp.page)}
+            page={page}
             breakdowns={["category", "province", "contractor"]}
             projectColumns={["province", "contractor", "status"]}
             exportParams={{ ...filters, region }}
