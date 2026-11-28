@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
+import { BackToDrawer } from "@/components/BackToDrawer";
 import { CaseMapLazy } from "@/components/CaseMapLazy";
 import { Lineup } from "@/components/Lineup";
 import { AnomalyBadge, Loading, RiskStamp, Section, StatTile } from "@/components/ui";
-import { getDataset, param, riskLevel } from "@/lib/data";
+import { getDataset, riskLevel, topRisk } from "@/lib/data";
 import { getDistribution } from "@/lib/distributions";
 import { fmtDate, fmtInt, fmtPct, fmtPeso, fmtPesoCompact, qs, yesNo } from "@/lib/format";
 import { toPoints } from "@/lib/points";
@@ -36,27 +37,27 @@ export async function generateMetadata({ params }: PageProps<"/projects/[id]">):
   };
 }
 
-export default function CaseFilePage({ params, searchParams }: PageProps<"/projects/[id]">) {
+/**
+ * Case pages depend only on their id, so each one is rendered once and then
+ * served from the cache (ISR). The riskiest cases are prerendered at build;
+ * the rest are rendered on first visit.
+ */
+export function generateStaticParams() {
+  return topRisk(getDataset().projects, 20).map((p) => ({ id: p.id }));
+}
+
+export default function CaseFilePage({ params }: PageProps<"/projects/[id]">) {
   return (
     <Suspense fallback={<Loading message="Dusting the file for fingerprints…" />}>
-      <CaseFile params={params} searchParams={searchParams} />
+      <CaseFile params={params} />
     </Suspense>
   );
 }
 
-async function CaseFile({
-  params,
-  searchParams,
-}: {
-  params: PageProps<"/projects/[id]">["params"];
-  searchParams: PageProps<"/projects/[id]">["searchParams"];
-}) {
+async function CaseFile({ params }: { params: PageProps<"/projects/[id]">["params"] }) {
   const { id } = await params;
-  const sp = await searchParams;
   const p = getDataset().byId.get(decodeURIComponent(id));
   if (!p) notFound();
-
-  const back = qs({ region: param(sp.region), province: param(sp.province), status: param(sp.status) });
 
   const details: [string, ReactNode][] = [
     ["Description", p.desc],
@@ -93,9 +94,7 @@ async function CaseFile({
 
   return (
     <>
-      <Link href={`/projects${back}`} className="text-sm font-semibold no-underline hover:underline">
-        ← Back to the drawer
-      </Link>
+      <BackToDrawer />
 
       <header className="mt-6">
         <p className="kicker mb-2">

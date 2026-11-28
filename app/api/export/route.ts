@@ -66,6 +66,9 @@ export async function GET(req: NextRequest) {
   return new Response("﻿" + lines.join("\r\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
+      // CSVs only change on redeploy; serve repeats from the CDN
+      "Cache-Control": "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800",
+      "X-Robots-Tag": "noindex",
       "Content-Disposition": `attachment; filename="case-file-${slug || "export"}.csv"`,
     },
   });

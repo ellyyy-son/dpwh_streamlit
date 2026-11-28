@@ -11,5 +11,6 @@ export async function GET(req: NextRequest) {
       sublabel: `${fmtInt(c.count)} project${c.count === 1 ? "" : "s"}`,
       href: `/contractors${qs({ name: c.name })}`,
     })),
+    { headers: { "Cache-Control": "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" } },
   );
 }

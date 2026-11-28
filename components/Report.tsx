@@ -60,7 +60,7 @@ export function Report({
   const level = riskLevel(s.avgRisk);
   const highRisk = topRisk(projects, 20, highRiskMin);
   const anomalies = topAnomalies(projects, 20);
-  const all = paginate(sortedByRisk(projects), page);
+  const all = paginate(sortedByRisk(projects, `${basePath}${qs({ ...baseParams, ...filters })}`), page);
   const params = { ...baseParams, ...filters };
   // sections are labelled Exhibit A, B, C… in page order
   const exhibit = (i: number) => `Exhibit ${String.fromCharCode(65 + i)}`;
@@ -141,7 +141,7 @@ export function Report({
         note="Sorted by risk score."
       >
         <div className="mb-4 flex justify-end">
-          <a className="btn btn-ghost min-h-9! px-3! text-sm" href={`/api/export${qs(exportParams)}`} download>
+          <a className="btn btn-ghost min-h-9! px-3! text-sm" href={`/api/export${qs(exportParams)}`} download rel="nofollow">
             <DownloadIcon width={16} height={16} /> Download CSV
           </a>
         </div>

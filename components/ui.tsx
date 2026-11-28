@@ -321,12 +321,12 @@ export function Pagination({
       </p>
       <div className="flex gap-2">
         {page > 1 ? (
-          <Link className="btn btn-ghost min-h-9! px-3! text-sm" href={hrefFor(page - 1)}>
+          <Link className="btn btn-ghost min-h-9! px-3! text-sm" href={hrefFor(page - 1)} rel="nofollow prev">
             ← Previous
           </Link>
         ) : null}
         {page < pages ? (
-          <Link className="btn btn-ghost min-h-9! px-3! text-sm" href={hrefFor(page + 1)}>
+          <Link className="btn btn-ghost min-h-9! px-3! text-sm" href={hrefFor(page + 1)} rel="nofollow next">
             Next →
           </Link>
         ) : null}

@@ -239,20 +239,48 @@ export function groupBy(list: Project[], keyOf: (p: Project) => string | string[
 const byRiskThenAnomaly = (a: Project, b: Project) =>
   (b.risk ?? -1) - (a.risk ?? -1) || (b.anomaly ?? -1) - (a.anomaly ?? -1);
 
+/** The k best items by `cmp` in one pass (no full sort of large lists). */
+function topK<T>(list: T[], k: number, cmp: (a: T, b: T) => number, keep: (x: T) => boolean = () => true): T[] {
+  const out: T[] = [];
+  for (const x of list) {
+    if (!keep(x)) continue;
+    if (out.length < k) {
+      out.push(x);
+      if (out.length === k) out.sort(cmp);
+    } else if (cmp(x, out[k - 1]) < 0) {
+      let i = k - 1;
+      out[i] = x;
+      while (i > 0 && cmp(out[i], out[i - 1]) < 0) {
+        [out[i], out[i - 1]] = [out[i - 1], out[i]];
+        i--;
+      }
+    }
+  }
+  return out.length < k ? out.sort(cmp) : out;
+}
+
 export function topRisk(list: Project[], n = 20, minRisk?: number) {
-  const pool = minRisk == null ? list : list.filter((p) => (p.risk ?? -1) >= minRisk);
-  return [...pool].sort(byRiskThenAnomaly).slice(0, n);
+  return topK(list, n, byRiskThenAnomaly, minRisk == null ? undefined : (p) => (p.risk ?? -1) >= minRisk);
 }
 
 export function topAnomalies(list: Project[], n = 20) {
-  return list
-    .filter((p) => p.isAnomaly)
-    .sort((a, b) => (b.anomaly ?? -1) - (a.anomaly ?? -1))
-    .slice(0, n);
+  return topK(list, n, (a, b) => (b.anomaly ?? -1) - (a.anomaly ?? -1), (p) => p.isAnomaly);
 }
 
-export function sortedByRisk(list: Project[]) {
-  return [...list].sort(byRiskThenAnomaly);
+/**
+ * Full risk ranking. Pass a `key` identifying the list (e.g. the report's
+ * filters) to memoise it, so paging through a report doesn't re-sort every request.
+ */
+const sortedCache = new Map<string, Project[]>();
+export function sortedByRisk(list: Project[], key?: string) {
+  if (key === undefined) return [...list].sort(byRiskThenAnomaly);
+  let sorted = sortedCache.get(key);
+  if (!sorted) {
+    sorted = [...list].sort(byRiskThenAnomaly);
+    sortedCache.set(key, sorted);
+    if (sortedCache.size > 64) sortedCache.delete(sortedCache.keys().next().value!);
+  }
+  return sorted;
 }
 
 /** Case-insensitive search on contract ID (prefix first) and description. */
